@@ -41,5 +41,8 @@
     "typescript-eslint": "^8.48.0",
     "vitest": "^4.0.14",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

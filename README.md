@@ -4,6 +4,8 @@ Delivery management, dispatch and simulated live tracking for **BIT-WOLF’s por
 
 **Demo Project — Developed by BIT-WOLF**
 
+**Live demos:** [Operations dashboard](https://swiftroute-web-bw.onrender.com) · [Flutter customer/driver app](https://swiftroute-mobile-bw.onrender.com) · [API health](https://swiftroute-api-bw.onrender.com/health). Choose **Try Live Demo** for an isolated workspace. Render free web services can take time to wake after inactivity. See [deployment details](docs/DEPLOYMENT.md).
+
 ## What is implemented
 
 - Isolated visitor workspaces with **20 drivers, 100 customers and 240 deliveries** each.

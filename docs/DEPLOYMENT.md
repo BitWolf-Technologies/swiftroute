@@ -1,6 +1,19 @@
 # Deployment
 
-No cloud account was provisioned and no public URL is claimed. The checked-in configuration prepares deployment; apply it to your own GitHub, Vercel, Render and Atlas resources.
+## Live deployment — 2026-12-03
+
+- Source: [BitWolf-Technologies/swiftroute](https://github.com/BitWolf-Technologies/swiftroute), branch `main`.
+- Dashboard: [swiftroute-web-bw.onrender.com](https://swiftroute-web-bw.onrender.com).
+- Flutter customer/driver demo: [swiftroute-mobile-bw.onrender.com](https://swiftroute-mobile-bw.onrender.com).
+- API readiness: [swiftroute-api-bw.onrender.com/health](https://swiftroute-api-bw.onrender.com/health).
+- Atlas: dedicated SwiftRoute project, `swiftroute-demo` free replica set in AWS Singapore, database `swiftroute`.
+- Render Blueprint: [SwiftRoute](https://dashboard.render.com/blueprint/exs-dc8la1afngtc739d159g), in the confirmed company workspace.
+
+All three services are managed by the checked-in Blueprint. API and Next.js use Render free web services in Singapore; Flutter Web uses Render static hosting. Free web services can sleep when idle and need time to wake. The latest user instruction selects Render for the dashboard instead of the original Vercel target.
+
+The database user has `readWrite` access only to `swiftroute`, scoped to this cluster. Atlas permits the Render Singapore outbound CIDRs `74.220.60.0/24` and `74.220.52.0/24`. The connection string is held only in the API service environment; the Blueprint generates its session secret. Keep these ranges current with Render's service connection details.
+
+GitHub Actions runs the web/API and Flutter checks. Blueprint services use `checksPass` for subsequent releases. Inspect the Actions run and each Render deployment before reporting a release as live. The first live release passed four desktop/mobile end-to-end tests, including delivery completion and network reconnect; the deployed Flutter UI also created a request in Atlas.
 
 ## MongoDB Atlas
 
@@ -11,11 +24,11 @@ No cloud account was provisioned and no public URL is claimed. The checked-in co
 
 ## Express on Render
 
-The official-schema-validated `render.yaml` uses a single Node web service, `/health` readiness and `checksPass` auto-deploy. Current configuration selects `0.5c-512mb`; confirm compute capacity and billing in your account before creating infrastructure.
+The official-schema-validated `render.yaml` defines the API, Next.js dashboard and Flutter static site, with `/health` API readiness and `checksPass` auto-deploy. It selects free demo tiers.
 
 1. Push this repository to your GitHub repository.
 2. Create a Render Blueprint from that repository and `render.yaml`.
-3. Provide prompted `MONGODB_URI` and comma-separated `WEB_ORIGIN` values. Origins must be exact HTTPS origins without trailing slashes, including the Vercel custom domain and Flutter Web origin when used.
+3. Provide the prompted `MONGODB_URI`. The checked-in `WEB_ORIGIN` contains the two deployed Render frontend origins; update it when changing hostnames. Origins must be exact HTTPS origins without trailing slashes.
 4. The Blueprint generates `SESSION_SECRET`, sets `NODE_ENV=production`, `DEMO_ENABLED=true` and `COOKIE_SECURE=true`.
 5. Build: `npm ci --include=dev && npm run build -w @swiftroute/api`. Start: `npm run start -w @swiftroute/api`.
 6. API startup connects to Atlas, applies the idempotent migration, initializes Socket.IO and starts GPS/expiry maintenance. No global seed is needed; every visitor gets their own seeded workspace.
@@ -33,7 +46,11 @@ Schema validation verifies structure, not a running cloud deployment or your acc
 
 References: [Blueprint specification](https://render.com/docs/blueprint-spec), [environment variables](https://render.com/docs/configure-environment-variables), [compute plans](https://render.com/docs/compute-plans).
 
-## Next.js on Vercel
+## Next.js on Render
+
+The Blueprint builds with `npm ci --include=dev && npm run build -w @swiftroute/web`, starts with `npm run start -w @swiftroute/web -- --port $PORT`, and supplies the HTTPS API origin through `NEXT_PUBLIC_API_URL`. Authentication cookies are Secure/HttpOnly. Related custom frontend/API domains are recommended when browser privacy settings block cross-site cookies.
+
+## Optional Next.js on Vercel
 
 1. Import the same repository and select **Next.js**, Root Directory **apps/web**. Enable access to source files outside the root directory so the contracts workspace can be included.
 2. Install from the monorepo root with `npm ci` (Vercel normally detects the npm workspace). Build the selected app with `npm run build` from `apps/web`, or use the equivalent workspace build from root.
@@ -53,7 +70,7 @@ From `apps/mobile`, after platform initialization and `flutter pub get`:
 flutter build web --release --dart-define=API_URL=https://api.<your-domain>
 ```
 
-Publish `apps/mobile/build/web` to static hosting such as a separate Vercel static project. Configure SPA fallback to `/index.html` for application paths, HTTPS, and correct MIME types. Add its exact origin to `WEB_ORIGIN`. Flutter uses in-memory bearer credentials in browsers; sessions must be re-established after a page reload.
+The Render Blueprint runs `scripts/build-flutter-web.sh`, which installs the pinned Flutter 3.50.1 SDK, resolves the locked Dart dependencies and compiles against `FLUTTER_WEB_API_URL`. It publishes `apps/mobile/build/web` with SPA fallback to `/index.html`. For other static hosting, publish the same output with HTTPS and correct MIME types and add its exact origin to `WEB_ORIGIN`. Flutter uses in-memory bearer credentials in browsers; sessions must be re-established after a page reload.
 
 Android and iOS release build commands and signing prerequisites are in the root README. No store signing credentials or paid accounts are bundled. Do not ship an HTTP local API endpoint in release builds.
 

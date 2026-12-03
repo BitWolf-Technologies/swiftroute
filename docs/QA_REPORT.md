@@ -8,6 +8,14 @@ Applied primary `#EA580C`, secondary `#431407`, accent `#FDBA74`, background `#F
 
 Web lint, TypeScript checks and production build passed. Browser checks confirmed the computed primary/background/text colours, light and dark desktop views, mobile layout without horizontal overflow and zero browser exceptions. Flutter analysis reported no issues, all 8 existing unit/widget tests passed, and the refreshed release Web build passed. Its browser smoke loaded delivery records through the API with zero browser exceptions.
 
+## Live verification — 2026-12-03
+
+Render reported the API, Next.js dashboard and Flutter static site deployments as `live`. The API readiness endpoint returned 200 while connected to the dedicated Atlas cluster. All **4 Playwright desktop/mobile tests passed against the public Render URLs**, including request/assignment/driver proof, customer history, dashboard updates, reconnect, directories, notifications and reset. The deployed Flutter release started an isolated workspace and created a fictional request through its UI; the burnt orange favicon returned 200 and no browser exceptions were observed.
+
+Additional live API checks passed: unauthenticated access returned 401, invalid role input 400, an untrusted origin 403, another visitor's delivery ID 404 and customer audit access 403. Issued cookies carried Secure, HttpOnly and SameSite=None flags. Recent API/dashboard logs contained no error-level entries during verification.
+
+The first GitHub Actions run passed API tests, types, lint, production builds and the Flutter job, but its dependency audit detected the newly published `ws` advisory GHSA-37g9-w4hg-h9qr. A compatible `ws` 8.x override now resolves to **8.23.1** throughout the lockfile; a clean `npm ci` followed by `npm audit` reported **zero vulnerabilities**. Subsequent releases retain the audit gate.
+
 ## Verified story
 
 A customer creates a fictional request through the UI → Express validates and stores it in MongoDB → an administrator atomically reserves a driver → the assigned driver accepts, picks up and starts transit → simulated coordinates persist and synchronize → recipient proof commits with history/notifications/audit → customer history and dashboard aggregations show completion.
@@ -68,7 +76,7 @@ Screenshots and Playwright traces are local artifacts under `.demo`, `test-resul
 - Android APK/AAB compilation and device tests were not run: Android SDK/JDK are not configured in this environment.
 - iOS build, signing and device execution require compatible macOS/Xcode and an Apple signing team; this Windows environment cannot perform them.
 - Flutter Web is a verified JavaScript build. WebAssembly is not supported by the selected secure-storage/Socket.IO web dependencies; the build's Wasm dry run reports that limitation, without preventing the JavaScript release build.
-- Docker image construction, GitHub Actions execution, cloud deployment, DNS and Atlas backup restoration have not been executed here. Their configuration/instructions are supplied for the operator.
+- Docker image construction, custom DNS and Atlas backup restoration have not been executed here. Their configuration/instructions are supplied for the operator. The free Atlas tier does not provide dedicated-tier backup/PITR guarantees; follow the manual backup procedure before promoting to a production workload.
 - Security tests cover specified application boundaries; this is not a penetration-test certification, load benchmark or production compliance audit.
 - The supported deployment is one API instance. Multi-instance Socket.IO/rate limiting/maintenance coordination remains outside scope.
 - Real GPS, map routing, photo/signature proof, push, email, SMS and payments are deliberately absent/simulated, not represented as tested external services.

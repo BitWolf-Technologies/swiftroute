@@ -18,7 +18,7 @@
 
 ## Remaining
 
-- Cloud deployment and signed native package builds require the operator's hosting accounts, Android toolchain and macOS/Xcode/signing setup. Instructions are included.
+- Signed native package builds require the Android toolchain and macOS/Xcode/signing setup. Instructions are included.
 
 ## Discovered issues
 
@@ -48,11 +48,14 @@
 - Public demo external services are deliberately simulated.
 - One API instance; no distributed Socket.IO/rate-limit coordination.
 - Flutter JavaScript Web supported; selected plugins do not support WebAssembly.
-- Native Android/iOS package builds and cloud execution remain platform/operator prerequisites.
+- Native Android/iOS package builds remain platform/operator prerequisites.
 
 ## Deployment status
 
 - Local API and production Next.js demo verified; Flutter release Web output built and served at localhost:8080.
-- Vercel/Render/Atlas deployment guides, schema-validated render.yaml, Docker files and CI prepared.
-- Not deployed to cloud; no real external services enabled and no signing credentials provisioned.
+- Source published to BitWolf-Technologies/swiftroute on GitHub (2026-12-03).
+- Next.js dashboard, Express API and Flutter Web deployed to Render; dedicated SwiftRoute database deployed to MongoDB Atlas.
+- Four live desktop/mobile Playwright tests passed, including the delivery lifecycle and reconnect. Deployed Flutter Web created a delivery in Atlas and served the orange favicon without browser errors.
+- Resolved the newly published transitive WebSocket advisory with a compatible patched 8.x override and clean-lockfile installation; npm audit reports zero vulnerabilities.
+- Vercel/Render/Atlas guides, schema-validated Blueprint, Docker files and CI included; real external services remain disabled and no signing credentials are provisioned.
 - Current local previews use `.demo/runtime-tmp` through process-local `TEMP`/`TMP` overrides after the system temporary drive ran out of space; no unrelated files were removed.
