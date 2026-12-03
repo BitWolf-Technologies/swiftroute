@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: swiftroute-api-bw
+    runtime: node
+    region: singapore
+    plan: free
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build -w @swiftroute/api
+    startCommand: npm run start -w @swiftroute/api
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: WEB_ORIGIN
+        value: https://swiftroute-web-bw.onrender.com,https://swiftroute-mobile-bw.onrender.com
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_ENABLED
+        value: 'true'
+      - key: COOKIE_SECURE
+        value: 'true'
+  - type: web
+    name: swiftroute-web-bw
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w @swiftroute/web
+    startCommand: npm run start -w @swiftroute/web -- --port $PORT
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        value: https://swiftroute-api-bw.onrender.com
+  - type: web
+    name: swiftroute-mobile-bw
+    runtime: static
+    buildCommand: bash scripts/build-flutter-web.sh
+    staticPublishPath: apps/mobile/build/web
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: FLUTTER_WEB_API_URL
+        value: https://swiftroute-api-bw.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache

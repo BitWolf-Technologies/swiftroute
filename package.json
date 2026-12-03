@@ -1,0 +1,45 @@
+{
+  "name": "swiftroute",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "demo": "node scripts/demo.mjs",
+    "build": "npm run build -w @swiftroute/contracts && npm run build -w @swiftroute/api && npm run build -w @swiftroute/web",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.tests.json",
+    "lint": "eslint apps packages --max-warnings 0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm run db:migrate -w @swiftroute/api",
+    "db:seed": "npm run db:seed -w @swiftroute/api",
+    "validate:deployment": "node scripts/validate-deployment.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "demo:mobile": "node scripts/serve-mobile.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.19.0",
+    "@types/supertest": "^6.0.3",
+    "ajv": "^8.20.0",
+    "eslint": "^9.39.1",
+    "mongodb-memory-server": "^10.3.0",
+    "prettier": "^3.10.1",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^4.0.14",
+    "yaml": "^2.9.1"
+  }
+}
