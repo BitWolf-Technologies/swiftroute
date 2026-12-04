@@ -261,6 +261,15 @@ p {
   padding: 29px 17px 0;
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.sidebar > * {
+  flex-shrink: 0;
 }
 .brand {
   display: flex;

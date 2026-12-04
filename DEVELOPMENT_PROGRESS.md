@@ -2,6 +2,7 @@
 
 ## Completed
 
+- Made the fixed sidebar independently scrollable on short desktop and mobile viewports, preserving natural content height and containing scroll gestures (2026-12-04).
 - Reviewed requirements and resolved conflicts in favor of Flutter and MongoDB.
 - Established architecture, schema relationships, permissions, navigation, API and milestones in PROJECT_PLAN.md.
 - Implemented modular Express/Mongoose API, scoped sessions, bcrypt login and role switching.
